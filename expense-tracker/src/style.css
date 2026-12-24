@@ -333,3 +333,88 @@ html {
   }
 }
 
+/* Hidden guard */
+[hidden] {
+  display: none !important;
+}
+
+/* Transaction controls */
+.transaction-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.transaction-controls input,
+.transaction-controls select {
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  background: white;
+}
+
+.transaction-controls input {
+  flex: 1 1 220px;
+}
+
+/* Edit / Delete buttons */
+.edit-btn,
+.delete-btn {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.edit-btn {
+  background: #e0e7ff;
+  color: #1e3a8a;
+  margin-right: 6px;
+}
+
+.edit-btn:hover {
+  background: #c7d2fe;
+}
+
+.delete-btn {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.delete-btn:hover {
+  background: #fecaca;
+}
+
+/* Better table on narrow screens */
+@media (max-width: 700px) {
+  th,
+  td {
+    padding: 12px 10px;
+  }
+
+  .transaction-controls {
+    flex-direction: column;
+  }
+
+  .transaction-controls input,
+  .transaction-controls select {
+    width: 100%;
+  }
+}
+
+/* Focus visibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Anchor offset for header nav */
+section[id] {
+  scroll-margin-top: 90px;
+}

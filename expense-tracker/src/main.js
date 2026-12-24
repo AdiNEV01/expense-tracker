@@ -1,8 +1,8 @@
 
 import './style.css'
 
-// 1. Sample transaction data
-const transactions = [
+// Sample transaction data
+let  transactions = JSON.parse(localStorage.getItem("transactions")) || [
   {
     id: 1,
     description: "Monthly Salary",
@@ -45,7 +45,13 @@ const transactions = [
   }
 ];
 
-// 4. Render the application
+let editingTransactionId = null; // Track the transaction being edited
+
+function saveTransactions () {
+  localStorage.setItem("transactions", JSON.stringify(transactions));
+}
+
+//Render the application
 document.querySelector("#app").innerHTML = `
   <header class="header">
     <div class="container header-content">
@@ -127,13 +133,13 @@ document.querySelector("#app").innerHTML = `
           </select>
 
           <label for="category">Category</label>
-          <select id="category" name="category" required>
-            <option value="Food">Food</option>
-            <option value="Transport">Transport</option>
-            <option value="Utilities">Utilities</option>
-            <option value="Salary">Salary</option>
-            <option value="Other">Other</option>
-          </select>
+          <input
+            type="text"
+            id="category"
+            name="category"
+            placeholder="e.g. Food, Salary, Utilities"
+            required
+          />
 
           <label for="date">Date</label>
           <input
@@ -180,6 +186,23 @@ document.querySelector("#app").innerHTML = `
       </div>
 
       <div class="table-wrapper">  <!--- The entire table wrapper , pretty --->
+        <div class="transaction-controls">
+          <input
+            type="text"
+            id="search-transactions"
+            placeholder="Search transactions..."
+          />
+
+          <select id="filter-type">
+            <option value="all">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+
+          <select id="filter-category">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
         <table>
           <thead>
             <tr>
@@ -188,6 +211,7 @@ document.querySelector("#app").innerHTML = `
               <th>Date</th>
               <th>Type</th>
               <th>Amount</th>
+              <th>Action</th>
             </tr>
           </thead>
 
@@ -218,52 +242,97 @@ document.querySelector("#app").innerHTML = `
 const addButton = document.querySelector('#add-transaction-btn');
 const formSection = document.querySelector('#transaction-form-section');
 const cancelButton = document.querySelector('#cancel-transaction-btn');
+const searchInput = document.querySelector('#search-transactions');
+const typeFilter = document.querySelector('#filter-type');
+const categoryFilter = document.querySelector('#filter-category');
 
 addButton.addEventListener("click", function() {
+  editingTransactionId = null; // Reset the editing transaction ID when adding a new transaction
+  transactionForm.reset(); // Reset the form when adding a new transaction
   formSection.hidden = false;
 });
 
 cancelButton.addEventListener("click", function() {
   formSection.hidden = true;
+  transactionForm.reset(); // Reset the form when canceling
+  editingTransactionId = null; // Reset the editing transaction ID when canceling
+});
+
+searchInput.addEventListener("input", function() {
+  renderDashboard(); // Re-render the dashboard to apply the search filter
+});
+
+typeFilter.addEventListener("change", function() {
+  renderDashboard(); // Re-render the dashboard to apply the type filter
+});
+
+categoryFilter.addEventListener("change", function() {
+  renderDashboard(); // Re-render the dashboard to apply the category filter
 });
 
 const transactionForm = document.querySelector('#transaction-form');
 
 transactionForm.addEventListener("submit", function(event) {
   event.preventDefault();
-  
+
   const description = document.querySelector('#description').value;
   const amount = Number(document.querySelector("#amount").value);
   const type = document.querySelector("#type").value;
   const category = document.querySelector("#category").value;
   const date = document.querySelector("#date").value;
 
-  // All the values are now captured and can be used to create a new transaction object or send to a backend service.
+  // Validate input
+  if (!description.trim()) {
+    alert("Please enter a transaction description.");
+    return;
+  }
 
-  console.log(description);
-  console.log(amount);
-  console.log(type);
-  console.log(category);
-  console.log(date);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a valid positive amount.");
+    return;
+  }
 
-  // Add new transactions into an array.
-  const newTransaction = {
-    id: Date.now(), // Unique ID based on timestamp
-    description: description,
-    amount: amount,
-    type: type,
-    category: category,
-    date: date
-  };
+  if (!date) {
+    alert("Please select a date for the transaction.");
+    return;
+  }
 
-  transactions.push(newTransaction);
-  renderDashboard(); // Re-render the dashboard to reflect the new transaction
+  if (editingTransactionId === null) {
+    // Add a new transaction
+    const newTransaction = {
+      id: Date.now(),
+      description,
+      amount,
+      type,
+      category,
+      date
+    };
 
-  console.log(transactions);
+    transactions.push(newTransaction);
 
+  } else {
+    // Update an existing transaction
+    const transactionToUpdate = transactions.find(
+      transaction => transaction.id === editingTransactionId
+    );
+
+    transactionToUpdate.description = description;
+    transactionToUpdate.amount = amount;
+    transactionToUpdate.type = type;
+    transactionToUpdate.category = category;
+    transactionToUpdate.date = date;
+  }
+  saveTransactions(); // Save transactions to localStorage
+
+  renderDashboard();
+
+  transactionForm.reset();
+  editingTransactionId = null;
+  formSection.hidden = true;
 });
 
 function renderDashboard() {
+  // Bug with the mathematics
   const totalIncome = transactions
     .filter(transaction => transaction.type === "income")
     .reduce((total, transaction) => total + transaction.amount, 0);
@@ -289,23 +358,112 @@ function renderDashboard() {
   document.querySelector("#transaction-count").textContent =
     `${transactions.length} transactions`;
 
-  // Generate transaction rows
-  const transactionRows = transactions.map(transaction => `
-    <tr>
-      <td>${transaction.description}</td>
-      <td>${transaction.category}</td>
-      <td>${transaction.date}</td>
-      <td>
-        <span class="type-badge ${transaction.type}">
-          ${transaction.type}
-        </span>
-      </td>
-      <td class="${transaction.type}">
-        ${transaction.type === "income" ? "+" : "-"}${formatCurrency(transaction.amount)}
-      </td>
-    </tr>
-  `).join("");
+  // Filter transactions based on search input
+  const searchTerm = searchInput.value.toLowerCase();
 
+  const selectedType = typeFilter.value;
+  const selectedCategory = categoryFilter.value;
+
+  const filteredTransactions = transactions.filter(transaction => {
+
+    const matchesSearch =
+      transaction.description.toLowerCase().includes(searchTerm) ||
+      transaction.category.toLowerCase().includes(searchTerm) ||
+      transaction.date.toLowerCase().includes(searchTerm) ||
+      transaction.type.toLowerCase().includes(searchTerm);
+
+      const matchesType = selectedType === "all" ||
+        transaction.type === selectedType;
+
+      const matchesCategory = selectedCategory === "all" ||
+        transaction.category === selectedCategory;
+
+      return matchesSearch && matchesType && matchesCategory;
+  });
+
+  const categories = [...new Set(
+    transactions.map(transaction => transaction.category)
+  )];
+
+  const categoryOptions = categories.map(category => `
+    <option value="${category}">${category}</option>
+    `).join("");
+
+  categoryFilter.innerHTML = `
+    <option value="all">All Categories</option>
+    ${categoryOptions}
+  `;
+
+  // Generate transaction rows
+  const transactionRows = filteredTransactions.map(transaction => `
+      <tr>
+        <td>${escapeHTML(transaction.description)}</td>
+        <td>${escapeHTML(transaction.category)}</td>
+        <td>${transaction.date}</td>
+        <td>
+          <span class="type-badge ${transaction.type}">
+            ${transaction.type}
+          </span>
+        </td>
+        <td class="${transaction.type}">
+          ${transaction.type === "income" ? "+" : "-"}${formatCurrency(transaction.amount)}
+        </td>
+        <td>
+          <button class="edit-btn" data-id="${transaction.id}">
+            Edit
+          </button>
+
+          <button class="delete-btn" data-id="${transaction.id}">
+            Delete
+          </button>
+        </td>
+      </tr>
+    `).join("");
   document.querySelector("#transaction-list").innerHTML = transactionRows;
+
+  document.querySelectorAll(".edit-btn").forEach(button => {
+    button.addEventListener("click", function() {
+      const transactionId = Number(button.dataset.id);
+
+      const transactionToEdit = transactions
+        .find(transaction => transaction.id === transactionId);
+
+      editingTransactionId = transactionId; // Set the editing transaction ID
+
+      document.querySelector('#description').value = transactionToEdit.description;
+      document.querySelector('#amount').value = transactionToEdit.amount;
+      document.querySelector('#type').value = transactionToEdit.type;
+      document.querySelector('#category').value = transactionToEdit.category;
+      document.querySelector('#date').value = transactionToEdit.date;
+
+      formSection.hidden = false; // Show the form for editing
+    });
+  });
+
+  document.querySelectorAll(".delete-btn").forEach(button => {
+    button.addEventListener("click", function() {
+      const transactionId = Number(button.dataset.id);
+
+      const updatedTransactions = transactions.filter(
+        transaction => transaction.id !== transactionId
+      );
+
+      transactions.splice(0, transactions.length, ...updatedTransactions);
+
+      saveTransactions(); // Save transactions to localStorage
+      renderDashboard();
+    });
+  });
 }
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  }[character]));
+}
+
 renderDashboard();
