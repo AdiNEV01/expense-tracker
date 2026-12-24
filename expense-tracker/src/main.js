@@ -69,19 +69,110 @@ const formatCurrency = amount =>
 document.querySelector("#app").innerHTML = `
   <header class="header">
     <div class="container header-content">
-      <h1>Expense Tracker</h1>
-      <span>Personal Finance Dashboard</span>
+  
+      <div class="brand">
+        <h1>Expense Tracker</h1>
+        <span>Personal Finance Dashboard</span>
+      </div>
+  
+      <nav class="navigation">
+        <ul>
+          <li>
+            <a href="#dashboard" class="active">Dashboard</a>
+          </li>
+          <li>
+            <a href="#transactions">Transactions</a>
+          </li>
+          <li>
+            <a href="#reports">Reports</a>
+          </li>
+          <li>
+            <a href="#settings">Settings</a>
+          </li>
+          <li>
+            <a href="#help">Help</a>
+          </li>
+        </ul>
+      </nav>
+
     </div>
   </header>
 
-  <main class="container dashboard">
 
+  <main class="container dashboard" id="dashboard">
+
+    
     <section class="dashboard-heading">
       <div>
         <h2>Dashboard</h2>
         <p>Here's an overview of your finances.</p>
       </div>
-    </section>
+
+      <button id="add-transaction-btn">
+        Add Transaction
+        </button>
+      </section>
+
+      <!-- Transaction form -->
+
+      <section id="transaction-form-section" hidden>
+
+        <h2>Add a Transaction</h2>
+
+        <form id="transaction-form">
+
+          <label for="description">Description</label>
+          <input
+            type="text"
+            id="description"
+            name="description"
+            placeholder="e.g. Groceries"
+            required
+          />
+
+          <label for="amount">Amount (R)</label>
+          <input
+            type="number"
+            id="amount"
+            name="amount"
+            min="0.01"
+            step="0.01"
+            required
+          />
+
+          <label for="type">Transaction Type</label>
+          <select id="type" name="type" required>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Salary">Salary</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <label for="date">Date</label>
+          <input
+            type="date"
+            id="date"
+            name="date"
+            required
+          />
+
+          <button type="submit">Save Transaction</button>
+
+          <button type="button" id="cancel-transaction-btn">
+            Cancel
+          </button>
+
+        </form>
+
+      </section>
+
 
     <section class="summary-grid">
 
@@ -102,13 +193,13 @@ document.querySelector("#app").innerHTML = `
 
     </section>
 
-    <section class="transactions-section">
+    <section class="transactions-section" id="transactions">
       <div class="section-heading">
         <h2>Recent Transactions</h2>
         <span>${transactions.length} transactions</span>
       </div>
 
-      <div class="table-wrapper">
+      <div class="table-wrapper">  <!--- The entire table wrapper , pretty --->
         <table>
           <thead>
             <tr>
@@ -141,5 +232,31 @@ document.querySelector("#app").innerHTML = `
       </div>
     </section>
 
+    <section class="placeholder-section" id="reports">
+      <h2>Reports</h2>
+      <p>Your financial reports will appear here.</p>
+    </section>
+
+    <section class="placeholder-section" id="settings">
+      <h2>Settings</h2>
+      <p>Manage your application preferences here.</p>
+    </section>
+
+    <section class="placeholder-section" id="help">
+      <h2>Help</h2>
+      <p>Find assistance with using the application here.</p>
+    </section>
   </main>
 `;
+
+const addButton = document.querySelector('#add-transaction-btn');
+const formSection = document.querySelector('#transaction-form-section');
+const cancelButton = document.querySelector('#cancel-transaction-btn');
+
+addButton.addEventListener("click", function() {
+  formSection.hidden = false;
+});
+
+cancelButton.addEventListener("click", function() {
+  formSection.hidden = true;
+});

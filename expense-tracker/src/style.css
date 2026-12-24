@@ -30,11 +30,43 @@ body {
   padding: 22px 0;
 }
 
+
 .header-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 25px;
 }
+
+.brand {
+  flex-shrink: 0;
+}
+
+/* Navigation */
+
+.navigation ul {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  list-style: none;
+}
+
+.navigation a {
+  text-decoration: none;
+  color: #cbd5e1;
+  font-size: 14px;
+  transition: color 0.2s ease;
+}
+
+.navigation a:hover,
+.navigation a.active {
+  color: white;
+}
+
+.navigation a.active {
+  font-weight: bold;
+}
+
 
 .header h1 {
   font-size: 22px;
@@ -179,7 +211,11 @@ td {
   .header-content {
     flex-direction: column;
     align-items: flex-start;
-    gap: 5px;
+  }
+
+  .navigation ul {
+    flex-wrap: wrap;
+    gap: 15px;
   }
 
   .transactions-section {
@@ -192,3 +228,108 @@ td {
     flex-direction: column;
   }
 }
+
+/* Placeholder sections */
+
+.placeholder-section {
+  background-color: white;
+  padding: 25px;
+  margin-top: 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.placeholder-section h2 {
+  margin-bottom: 10px;
+}
+
+.placeholder-section p {
+  color: #64748b;
+}
+
+/* Smooth navigation scrolling */
+
+html {
+  scroll-behavior: smooth;
+}
+
+#add-transaction-btn {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+#add-transaction-btn:hover {
+  background-color: #1d4ed8;
+}
+
+
+/* Dashboard heading */
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+/* Transaction form */
+
+#transaction-form-section {
+  background: white;
+  padding: 25px;
+  margin-bottom: 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+#transaction-form-section h2 {
+  margin-bottom: 20px;
+}
+
+#transaction-form {
+  display: grid;
+  gap: 10px;
+  max-width: 500px;
+}
+
+#transaction-form label {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+#transaction-form input,
+#transaction-form select {
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+#transaction-form button,
+#add-transaction-btn {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+#transaction-form button:hover,
+#add-transaction-btn:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 700px) {
+  .dashboard-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
