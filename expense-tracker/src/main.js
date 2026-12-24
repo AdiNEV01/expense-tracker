@@ -45,26 +45,6 @@ const transactions = [
   }
 ];
 
-// 2. Calculate financial summaries
-const totalIncome = transactions
-  .filter(transaction => transaction.type === "income")
-  .reduce((total, transaction) => total + transaction.amount, 0);
-
-const totalExpenses = transactions
-  .filter(transaction => transaction.type === "expense")
-  .reduce((total, transaction) => total + transaction.amount, 0);
-
-const balance = totalIncome - totalExpenses;
-
-// 3. Format numbers as South African Rand
-const currencyFormatter = new Intl.NumberFormat("en-ZA", {
-  style: "currency",
-  currency: "ZAR"
-});
-
-const formatCurrency = amount =>
-  currencyFormatter.format(amount);
-
 // 4. Render the application
 document.querySelector("#app").innerHTML = `
   <header class="header">
@@ -178,17 +158,17 @@ document.querySelector("#app").innerHTML = `
 
       <article class="summary-card balance-card">
         <p>Total Balance</p>
-        <h3>${formatCurrency(balance)}</h3>
+        <h3 id="balance"></h3>
       </article>
 
       <article class="summary-card">
         <p>Total Income</p>
-        <h3 class="income">${formatCurrency(totalIncome)}</h3>
+        <h3 id="total-income" class="income"></h3>
       </article>
 
       <article class="summary-card">
         <p>Total Expenses</p>
-        <h3 class="expense">${formatCurrency(totalExpenses)}</h3>
+        <h3 id="total-expenses" class="expense"></h3>
       </article>
 
     </section>
@@ -196,7 +176,7 @@ document.querySelector("#app").innerHTML = `
     <section class="transactions-section" id="transactions">
       <div class="section-heading">
         <h2>Recent Transactions</h2>
-        <span>${transactions.length} transactions</span>
+        <span id="transaction-count"></span>
       </div>
 
       <div class="table-wrapper">  <!--- The entire table wrapper , pretty --->
@@ -211,22 +191,8 @@ document.querySelector("#app").innerHTML = `
             </tr>
           </thead>
 
-          <tbody>
-            ${transactions.map(transaction => `
-              <tr>
-                <td>${transaction.description}</td>
-                <td>${transaction.category}</td>
-                <td>${transaction.date}</td>
-                <td>
-                  <span class="type-badge ${transaction.type}">
-                    ${transaction.type}
-                  </span>
-                </td>
-                <td class="${transaction.type}">
-                  ${transaction.type === "income" ? "+" : "-"}${formatCurrency(transaction.amount)}
-                </td>
-              </tr>
-            `).join("")}
+          <tbody id="transaction-list">
+            
           </tbody>
         </table>
       </div>
@@ -260,3 +226,86 @@ addButton.addEventListener("click", function() {
 cancelButton.addEventListener("click", function() {
   formSection.hidden = true;
 });
+
+const transactionForm = document.querySelector('#transaction-form');
+
+transactionForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+  
+  const description = document.querySelector('#description').value;
+  const amount = Number(document.querySelector("#amount").value);
+  const type = document.querySelector("#type").value;
+  const category = document.querySelector("#category").value;
+  const date = document.querySelector("#date").value;
+
+  // All the values are now captured and can be used to create a new transaction object or send to a backend service.
+
+  console.log(description);
+  console.log(amount);
+  console.log(type);
+  console.log(category);
+  console.log(date);
+
+  // Add new transactions into an array.
+  const newTransaction = {
+    id: Date.now(), // Unique ID based on timestamp
+    description: description,
+    amount: amount,
+    type: type,
+    category: category,
+    date: date
+  };
+
+  transactions.push(newTransaction);
+  renderDashboard(); // Re-render the dashboard to reflect the new transaction
+
+  console.log(transactions);
+
+});
+
+function renderDashboard() {
+  const totalIncome = transactions
+    .filter(transaction => transaction.type === "income")
+    .reduce((total, transaction) => total + transaction.amount, 0);
+
+  const totalExpenses = transactions
+    .filter(transaction => transaction.type === "expense")
+    .reduce((total, transaction) => total + transaction.amount, 0);
+
+  const balance = totalIncome - totalExpenses;
+
+  const formatCurrency = amount =>
+    new Intl.NumberFormat("en-ZA", {
+      style: "currency",
+      currency: "ZAR"
+    }).format(amount);
+
+  // Update summary cards
+  document.querySelector("#balance").textContent = formatCurrency(balance);
+  document.querySelector("#total-income").textContent = formatCurrency(totalIncome);
+  document.querySelector("#total-expenses").textContent = formatCurrency(totalExpenses);
+
+  // Update transaction count
+  document.querySelector("#transaction-count").textContent =
+    `${transactions.length} transactions`;
+
+  // Generate transaction rows
+  const transactionRows = transactions.map(transaction => `
+    <tr>
+      <td>${transaction.description}</td>
+      <td>${transaction.category}</td>
+      <td>${transaction.date}</td>
+      <td>
+        <span class="type-badge ${transaction.type}">
+          ${transaction.type}
+        </span>
+      </td>
+      <td class="${transaction.type}">
+        ${transaction.type === "income" ? "+" : "-"}${formatCurrency(transaction.amount)}
+      </td>
+    </tr>
+  `).join("");
+
+  document.querySelector("#transaction-list").innerHTML = transactionRows;
+}
+renderDashboard();
