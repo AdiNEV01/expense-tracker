@@ -1,5 +1,6 @@
 
 import './style.css'
+import Chart from 'chart.js/auto';
 
 // Sample transaction data
 let  transactions = JSON.parse(localStorage.getItem("transactions")) || [
@@ -46,6 +47,8 @@ let  transactions = JSON.parse(localStorage.getItem("transactions")) || [
 ];
 
 let editingTransactionId = null; // Track the transaction being edited
+let incomeExpenseChart = null; // Track the chart instance
+let categoryChart = null; // Track the category chart instance
 
 function saveTransactions () {
   localStorage.setItem("transactions", JSON.stringify(transactions));
@@ -177,6 +180,18 @@ document.querySelector("#app").innerHTML = `
         <h3 id="total-expenses" class="expense"></h3>
       </article>
 
+    </section>
+
+    <section class="dashboard-charts">
+      <div class="chart-card">
+        <h3>Income vs. Expenses</h3>
+        <canvas id="income-expense-chart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h3>Expenses by Category</h3>
+        <canvas id="category-chart"></canvas>
+      </div>
     </section>
 
     <section class="transactions-section" id="transactions">
@@ -342,6 +357,76 @@ function renderDashboard() {
     .reduce((total, transaction) => total + transaction.amount, 0);
 
   const balance = totalIncome - totalExpenses;
+
+  const chartData = {
+    labels: ["Income", "Expenses"],
+    datasets: [{
+      label: "Amount (R)",
+      data: [totalIncome, totalExpenses],
+      backgroundColor: ["#16a34a", "#dc2626"],
+      borderColor: ["#16a34a", "#dc2626"],
+      borderWidth: 1
+    }]
+  };
+
+  if (incomeExpenseChart === null) {
+    const chartCanvas = document.querySelector("#income-expense-chart");
+
+    incomeExpenseChart = new Chart(chartCanvas, {
+      type: "bar",
+      data: chartData,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+      }
+    });
+  } else {
+    incomeExpenseChart.data = chartData;
+    incomeExpenseChart.update();
+  }
+
+  // ####### Review...
+  const expensesByCategory = transactions
+    .filter(transaction => transaction.type === "expense")
+    .reduce((totals, transaction) => {
+      if (!totals[transaction.category]) {
+        totals[transaction.category] = 0;
+      }
+      totals[transaction.category] += transaction.amount;
+      return totals;
+    }, {});
+
+  const categoryData = {
+    labels: Object.keys(expensesByCategory),
+    datasets: [{
+      label: "Expenses (R)",
+      data: Object.values(expensesByCategory),
+      backgroundColor: [
+        "#16a34a",
+        "#2563eb",
+        "#f59e0b",
+        "#9333ea",
+        "#dc2626",
+        "#0891b2"
+      ]
+    }]
+  };
+
+  if (categoryChart === null) {
+    const categoryCanvas = document.querySelector("#category-chart");
+
+    categoryChart = new Chart(categoryCanvas, {
+      type: "doughnut",
+      data: categoryData,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false
+      }
+    });
+  } else {
+    categoryChart.data = categoryData;
+    categoryChart.update()
+  }
 
   const formatCurrency = amount =>
     new Intl.NumberFormat("en-ZA", {
