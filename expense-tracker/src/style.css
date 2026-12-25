@@ -494,3 +494,18 @@ section[id] {
     flex-direction: column;
   }
 }
+
+.chart-view-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+#chart-view {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}

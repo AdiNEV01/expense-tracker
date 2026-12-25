@@ -215,6 +215,15 @@ document.querySelector("#app").innerHTML = `
       </div>
     </section>
 
+    <div class="chart-view-control">
+      <label for="chart-view">Chart period:</label>
+
+      <select id="chart-view">
+        <option value="lifetime">Lifetime</option>
+        <option value="monthly">Selected Month</option>
+      </select>
+    </div>
+
     <section class="dashboard-charts">
       <div class="chart-card">
         <h3>Income vs. Expenses</h3>
@@ -294,6 +303,7 @@ const searchInput = document.querySelector('#search-transactions');
 const typeFilter = document.querySelector('#filter-type');
 const categoryFilter = document.querySelector('#filter-category');
 const monthInput = document.querySelector("#selected-month");
+const chartView = document.querySelector("#chart-view");
 
 addButton.addEventListener("click", function() {
   editingTransactionId = null; // Reset the editing transaction ID when adding a new transaction
@@ -329,6 +339,10 @@ const currentMonth = `${today.getFullYear()}-${String( //gets the year
 monthInput.value = currentMonth;
 
 monthInput.addEventListener("change", () => {
+  renderDashboard();
+});
+
+chartView.addEventListener("change", () => {
   renderDashboard();
 });
 
@@ -414,7 +428,7 @@ function renderDashboard() {
   // Bug with the mathematics in edit
   const totalIncome = transactions
     .filter(transaction => transaction.type === "income")
-    .reduce((total, transaction) => total + transaction.amount, 0);
+    .reduce((total, transaction) => total + transaction.amount, 0);  
 
   const totalExpenses = transactions
     .filter(transaction => transaction.type === "expense")
@@ -424,11 +438,24 @@ function renderDashboard() {
 
   const monthlyTransactionCount = monthlyTransactions.length;
 
+  const chartTransactions = 
+    chartView.value === "monthly" 
+      ? monthlyTransactions : transactions;
+
+  // Chart calculations for expense and Income
+  const chartIncome = chartTransactions
+    .filter(transaction => transaction.type === "income")
+    .reduce((total, transaction) => total + transaction.amount, 0);
+
+  const chartExpenses = chartTransactions
+    .filter(transaction => transaction.type === "expense")
+    .reduce((total, transaction) => total + transaction.amount, 0);
+
   const chartData = {
     labels: ["Income", "Expenses"],
     datasets: [{
       label: "Amount (R)",
-      data: [totalIncome, totalExpenses],
+      data: [chartIncome, chartExpenses],
       backgroundColor: ["#16a34a", "#dc2626"],
       borderColor: ["#16a34a", "#dc2626"],
       borderWidth: 1
@@ -452,7 +479,7 @@ function renderDashboard() {
   }
 
   // ####### Review...
-  const expensesByCategory = transactions
+  const expensesByCategory = chartTransactions
     .filter(transaction => transaction.type === "expense")
     .reduce((totals, transaction) => {
       if (!totals[transaction.category]) {
