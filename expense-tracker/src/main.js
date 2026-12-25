@@ -182,6 +182,39 @@ document.querySelector("#app").innerHTML = `
 
     </section>
 
+    <section class="monthly-overview">
+      <div class="section-heading">
+        <div>
+          <h2>Monthly Overview</h2>
+          <p>Track your finances for selected month.</p>
+        </div>
+
+        <input type="month" id="selected-month">
+      </div>
+
+      <div class="monthly-summary-grid">
+        <article class="summary-card">
+          <p>Monthly Income</p>
+          <h3 id="monthly-income">R 0.00</h3>
+        </article>
+
+        <article class="summary-card">
+          <p>Monthly Expenses</p>
+          <h3 id="monthly-expenses">R 0.00</h3>
+        </article>
+
+        <article class="summary-card">
+          <p>Net Savings</p>
+          <h3 id="monthly-savings">R 0.00</h3>
+        </article>
+
+        <article class="summary-card">
+          <p>Transactions</p>
+          <h3 id="monthly-transaction-count">0</h3>
+        </article>
+      </div>
+    </section>
+
     <section class="dashboard-charts">
       <div class="chart-card">
         <h3>Income vs. Expenses</h3>
@@ -260,6 +293,7 @@ const cancelButton = document.querySelector('#cancel-transaction-btn');
 const searchInput = document.querySelector('#search-transactions');
 const typeFilter = document.querySelector('#filter-type');
 const categoryFilter = document.querySelector('#filter-category');
+const monthInput = document.querySelector("#selected-month");
 
 addButton.addEventListener("click", function() {
   editingTransactionId = null; // Reset the editing transaction ID when adding a new transaction
@@ -283,6 +317,19 @@ typeFilter.addEventListener("change", function() {
 
 categoryFilter.addEventListener("change", function() {
   renderDashboard(); // Re-render the dashboard to apply the category filter
+});
+
+// Automatically displays current month
+const today = new Date(); //object representing current date ad time
+
+const currentMonth = `${today.getFullYear()}-${String( //gets the year
+  today.getMonth() + 1 //get the month but counts from 0 so +1
+).padStart(2, "0")}`; // ensure months have 2 digits, e.g 01
+
+monthInput.value = currentMonth;
+
+monthInput.addEventListener("change", () => {
+  renderDashboard();
 });
 
 const transactionForm = document.querySelector('#transaction-form');
@@ -347,7 +394,24 @@ transactionForm.addEventListener("submit", function(event) {
 });
 
 function renderDashboard() {
-  // Bug with the mathematics
+  // monthly expenditure calculations for selected month.
+  const selectedMonth = monthInput.value;
+
+  const monthlyTransactions = transactions.filter(transaction =>
+    transaction.date.startsWith(selectedMonth)
+  );
+
+  const monthlyIncome = monthlyTransactions
+    .filter(transaction => transaction.type === "income")
+    .reduce((total, transaction) => total + transaction.amount, 0);
+
+  const monthlyExpense = monthlyTransactions
+    .filter(transaction => transaction.type === "expense")
+    .reduce((total, transaction) => total + transaction.amount, 0);
+
+  const monthlySavings = monthlyIncome - monthlyExpense;
+
+  // Bug with the mathematics in edit
   const totalIncome = transactions
     .filter(transaction => transaction.type === "income")
     .reduce((total, transaction) => total + transaction.amount, 0);
@@ -357,6 +421,8 @@ function renderDashboard() {
     .reduce((total, transaction) => total + transaction.amount, 0);
 
   const balance = totalIncome - totalExpenses;
+
+  const monthlyTransactionCount = monthlyTransactions.length;
 
   const chartData = {
     labels: ["Income", "Expenses"],
@@ -438,6 +504,11 @@ function renderDashboard() {
   document.querySelector("#balance").textContent = formatCurrency(balance);
   document.querySelector("#total-income").textContent = formatCurrency(totalIncome);
   document.querySelector("#total-expenses").textContent = formatCurrency(totalExpenses);
+
+  document.querySelector("#monthly-income").textContent = formatCurrency(monthlyIncome);
+  document.querySelector("#monthly-expenses").textContent = formatCurrency(monthlyExpense);
+  document.querySelector("#monthly-savings").textContent = formatCurrency(monthlySavings);
+  document.querySelector("#monthly-transaction-count").textContent = monthlyTransactionCount;
 
   // Update transaction count
   document.querySelector("#transaction-count").textContent =
